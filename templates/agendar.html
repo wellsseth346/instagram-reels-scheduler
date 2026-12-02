@@ -248,6 +248,34 @@ document.getElementById('form-agendar').addEventListener('submit',function(e){
   btn.disabled=true;
 });
 
+// Combina data + hora no campo hidden scheduled_for antes de enviar
+const dataInput = document.getElementById('sd');
+const horaInput = document.getElementById('st');
+const scheduledInput = document.getElementById('scheduled_for');
+const scheduledDisplay = document.getElementById('scheduled-display');
+const scheduledDisplayText = document.getElementById('scheduled-display-text');
+
+function atualizarScheduledFor() {
+  const data = dataInput.value;
+  const hora = horaInput.value;
+  if (data && hora) {
+    scheduledInput.value = data + 'T' + hora;
+    // Exibe na tela de forma amigável (PT-BR)
+    const [ano, mes, dia] = data.split('-');
+    scheduledDisplayText.textContent = hora + ' / ' + dia + '/' + mes + '/' + ano;
+    scheduledDisplay.style.display = 'block';
+  } else {
+    scheduledInput.value = '';
+    scheduledDisplay.style.display = 'none';
+  }
+}
+
+dataInput.addEventListener('change', atualizarScheduledFor);
+horaInput.addEventListener('change', atualizarScheduledFor);
+
+// Inicializa se já houver valores (caso de edição ou recarregamento)
+atualizarScheduledFor();
+
 // Check for saved theme or system preference on load
 document.addEventListener('DOMContentLoaded', function() {
   const savedTheme = localStorage.getItem('theme');
