@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biblioteca — Agendador de Reels</title>
+<link rel="stylesheet" href="/static/style.css">
+<!-- Responsive adapt utilities -->
+<style>
+  /* Mobile-first grid setup */
+  .grid > .card {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  @media (min-width: 576px) {
+    .grid > .card {
+      flex: 1 1 50%;
+      max-width: 50%;
+    }
+  }
+  @media (min-width: 768px) {
+    .grid > .card {
+      flex: 1 1 33.33%;
+      max-width: 33.33%;
+    }
+  }
+  @media (min-width: 1024px) {
+    .grid > .card {
+      flex: 1 1 25%;
+      max-width: 25%;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+<div class="app">
+<header class="top">
+<div class="top-left">
+<b>Agendador de Vídeos</b>
+<span>Biblioteca</span>
+{% if user %}
+<span class="caption mt-2 text-ink font-medium">{{ user.email }}</span>
+{% endif %}
+<button id="theme-toggle" aria-label="Alternar tema" class="theme-toggle" onclick="toggleTheme()" title="Clique para alternar entre tema claro e escuro">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    <path d="M11 10a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h2z"></path>
+  </svg>
+  <!-- Sun icon when dark mode is active -->
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="moon-icon hidden" id="moon-svg">
+    <circle cx="12" cy="12" r="5"></circle>
+    <line x1="12" y1="1" x2="12" y2="3"></line>
+    <line x1="12" y1="21" x2="12" y2="23"></line>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+    <line x1="1" y1="12" x2="3" y2="12"></line>
+    <line x1="21" y1="12" x2="23" y2="12"></line>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+  </svg>
+  <!-- Moon icon when light mode is active -->
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sun-icon" id="sun-svg">
+    <circle cx="12" cy="12" r="5"></circle>
+    <line x1="12" y1="1" x2="12" y2="3"></line>
+    <line x1="12" y1="21" x2="12" y2="23"></line>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+    <line x1="1" y1="12" x2="3" y2="12"></line>
+    <line x1="21" y1="12" x2="23" y2="12"></line>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+  </svg>
+</button>
+</div>
+</header>
+<main id="conteudo-principal">
+<section id="lib" class="on" aria-label="Biblioteca de vídeos">
+<!-- Stats Section -->
+{% if posts %}
+<div class="stats-grid">
+  {% set agendados_count = posts | selectattr('status', 'equalto', 'agendado') | list | length %}
+  {% set publicados_count = posts | selectattr('status', 'equalto', 'publicado') | list | length %}
+  {% set cancelados_count = posts | selectattr('status', 'equalto', 'cancelado') | list | length %}
+  {% set erros_count = posts | selectattr('status', 'equalto', 'erro') | list | length %}
+  <div class="stat-card agendado">
+    <div class="stat-number">{{ agendados_count }}</div>
+    <div class="stat-label">Agendados</div>
+  </div>
+  <div class="stat-card publicado">
+    <div class="stat-number">{{ publicados_count }}</div>
+    <div class="stat-label">Publicados</div>
+  </div>
+  <div class="stat-card cancelado">
+    <div class="stat-number">{{ cancelados_count }}</div>
+    <div class="stat-label">Cancelados</div>
+  </div>
+  <div class="stat-card erro">
+    <div class="stat-number">{{ erros_count }}</div>
+    <div class="stat-label">Erros</div>
+  </div>
+</div>
+{% endif %}
+
+{% if posts %}
+<div class="grid">
+{% for post in posts %}
+<div class="card">
+  <button class="th" style="--h:12" data-d="0:21" aria-label="{{ post.legenda or 'Vídeo' }}"></button>
+  <div class="card-info">
+    <div class="status-badge {{ post.status or 'pending' }}">
+      <span class="label">{{ post.status or 'pending' }}</span>
+    </div>
+    <div class="scheduled-for">
+      <span>{{ post.scheduled_for.strftime('%d/%m/%Y') if post.scheduled_for else '--/--/----' }}</span>
+      <span>{{ post.scheduled_for.strftime('%H:%M') if post.scheduled_for else '--:--' }}</span>
+    </div>
+  </div>
+  <div class="card-actions">
+    <a href="/posts/{{ post.id or 0 }}/editar" class="btn-editar">Editar</a>
+    <a href="/posts/{{ post.id or 0 }}/cancelar" class="btn-cancelar" onclick="return confirm('Tem certeza que deseja cancelar este agendamento?')">Cancelar</a>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="estado-vazio">
+<span style="font-size:64px; margin-bottom:32px; display:block;">📭</span>
+<h2 style="color:var(--cor-ink); font-size:32px; font-weight:400; margin-bottom:12px; line-height:1.14;">Nenhum vídeo na biblioteca ainda</h2>
+<p style="color:var(--cor-body-muted); font-size:20px; margin-bottom:32px;">Seus vídeos agendados aparecerão aqui assim que você criar o primeiro.</p>
+<a href="/" class="btn">Criar primeiro vídeo</a>
+</div>
+{% endif %}
+</section>
+</main>
+</div>
+<nav aria-label="Navegação principal">
+<button data-k="home" onclick="location.href='/'"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span class="nav-label">Início</span></button>
+<button data-k="cal" onclick="location.href='/calendario'"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/></svg><span class="nav-label">Calendário</span></button>
+<button data-k="new" class="add" onclick="location.href='/novo-video'"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M12 8v8M8 12h8"/></svg><span class="nav-label">Novo vídeo</span></button>
+<button data-k="lib" class="on" onclick="location.href='/biblioteca'"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="nav-label">Biblioteca</span></button>
+<button data-k="chart" onclick="location.href='/graficos'"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="16" y="8" width="4" height="12" rx="1"/></svg><span class="nav-label">Gráficos</span></button>
+{% if user %}
+<a href="/configuracoes" style="display:flex; align-items:center; gap:8px; padding:8px 6px; font-size:12px; color:var(--cor-body-muted); text-decoration:none; border-radius:10px;">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></svg>
+  <span>Configurações</span>
+</a>
+<form method="POST" action="/logout" style="margin:0; padding:8px 6px;">
+  <button type="submit" style="background:none; border:0; color:var(--cor-body-muted); font-size:12px; cursor:pointer; border-radius:10px; padding:8px 6px; font-family:inherit;">Sair</button>
+</form>
+{% else %}
+<a href="/login" style="display:flex; align-items:center; gap:8px; padding:8px 6px; font-size:12px; color:var(--cor-primary); text-decoration:none; border-radius:10px; background:rgba(0,102,204,0.04);">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></svg>
+  <span>Entrar</span>
+</a>
+<a href="/cadastro" style="display:flex; align-items:center; gap:8px; padding:8px 6px; font-size:12px; color:var(--cor-body-muted); text-decoration:none; border-radius:10px;">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></svg>
+  <span>Criar conta</span>
+</a>
+{% endif %}
+</nav>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const currentTheme = html.getAttribute('data-theme');
+  
+  if (currentTheme === 'dark') {
+    html.removeAttribute('data-theme');
+    localStorage.setItem('theme', 'light');
+    // Show sun, hide moon
+    document.getElementById('sun-svg').classList.remove('hidden');
+    document.getElementById('moon-svg').classList.add('hidden');
+  } else {
+    html.setAttribute('data-theme', 'dark');
+    localStorage.setItem('theme', 'dark');
+    // Show moon, hide sun
+    document.getElementById('moon-svg').classList.remove('hidden');
+    document.getElementById('sun-svg').classList.add('hidden');
+  }
+}
+
+// Check for saved theme or system preference on load
+document.addEventListener('DOMContentLoaded', function() {
+  const savedTheme = localStorage.getItem('theme');
+  const html = document.documentElement;
+  
+  // Check if user explicitly set a theme
+  if (savedTheme) {
+    html.setAttribute('data-theme', savedTheme);
+    if (savedTheme === 'dark') {
+      document.getElementById('moon-svg').classList.remove('hidden');
+      document.getElementById('sun-svg').classList.add('hidden');
+    } else {
+      document.getElementById('sun-svg').classList.remove('hidden');
+      document.getElementById('moon-svg').classList.add('hidden');
+    }
+  } else {
+    // Respect system preference
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      html.setAttribute('data-theme', 'dark');
+      document.getElementById('moon-svg').classList.remove('hidden');
+      document.getElementById('sun-svg').classList.add('hidden');
+    } else {
+      html.setAttribute('data-theme', 'light');
+      document.getElementById('sun-svg').classList.remove('hidden');
+      document.getElementById('moon-svg').classList.add('hidden');
+    }
+  }
+});
+</script>
+</body>
+</html>

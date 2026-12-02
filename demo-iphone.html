@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo iPhone — Instagram Reels Scheduler</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ============================================================
+           DEMO IPHONE — LAYOUT FUTURISTA
+           ============================================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --cor-azul: #007aff;
+            --cor-verde: #34c759;
+            --cor-vermelho: #ff3b30;
+            --cor-laranja: #ff9500;
+            --cor-cinza: #8e8e93;
+            --cor-cinza-claro: #c7c7cc;
+            --cor-fundo-sistema: #000000;
+            --cor-card: #1c1c1e;
+            --cor-card-secundario: #2c2c2e;
+            --cor-texto: #ffffff;
+            --cor-texto-secundario: #8e8e93;
+            --gradiente-ios: linear-gradient(135deg, #007aff 0%, #af52de 100%);
+            --sombra-ios: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        /* ===== FRAME IPHONE ===== */
+        .iphone-frame {
+            width: 100%;
+            max-width: 390px;
+            height: 844px;
+            background: #000000;
+            border-radius: 52px;
+            border: 12px solid #000000;
+            box-shadow: var(--sombra-ios);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin: 0 auto;
+        }
+
+        /* ===== STATUS BAR ===== */
+        .status-bar {
+            height: 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background: #000000;
+            position: relative;
+            z-index: 50;
+        }
+
+        .sinal { display: flex; gap: 3px; }
+        .sinal-barra {
+            width: 3px;
+            height: 12px;
+            background: var(--cor-cinza-claro);
+            border-radius: 2px;
+        }
+        .sinal-barra.ativo { background: var(--cor-texto); }
+
+        .hora { font-size: 17px; font-weight: 600; color: var(--cor-texto); letter-spacing: -0.5px; }
+
+        .bateria {
+            width: 32px;
+            height: 18px;
+            border: 1.5px solid var(--cor-cinza-claro);
+            border-radius: 9px;
+            position: relative;
+            padding-right: 6px;
+        }
+        .bateria::after {
+            content: '';
+            position: absolute;
+            right: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 6px;
+            background: var(--cor-cinza-claro);
+            border-radius: 2px;
+        }
+        .bateria-nivel {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            right: 3px;
+            bottom: 3px;
+            background: var(--cor-verde);
+            border-radius: 5px;
+            width: 85%;
+        }
+
+        /* ===== DYNAMIC ISLAND ===== */
+        .dynamic-island {
+            width: 134px;
+            height: 38px;
+            background: rgba(28, 28, 30, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 19px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin: 0 auto -8px auto;
+            position: relative;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .dynamic-island.expandido {
+            width: 300px;
+            height: 74px;
+            border-radius: 37px;
+            margin: 0 auto -10px auto;
+        }
+
+        .island-conteudo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--cor-texto);
+        }
+
+        .island-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--cor-verde);
+            border-radius: 50%;
+            animation: pulsar-ios 2s infinite;
+        }
+
+        @keyframes pulsar-ios {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+
+        .island-texto { color: var(--cor-texto-secundario); font-size: 11px; }
+
+        /* ===== CONTEÚDO ===== */
+        .conteudo {
+            flex: 1;
+            background: #000000;
+            overflow-y: auto;
+            padding: 10px 16px 80px 16px;
+            position: relative;
+        }
+
+        .container { max-width: 100%; }
+
+        /* ===== PÁGINAS ===== */
+        .pagina { display: none; animation: slideFade 0.3s ease; }
+        .pagina.ativa { display: block; }
+
+        @keyframes slideFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== TÍTULOS ===== */
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--cor-texto);
+            margin-bottom: 6px;
+            letter-spacing: -0.6px;
+        }
+        p.subtitulo {
+            color: var(--cor-texto-secundario);
+            font-size: 15px;
+            margin-bottom: 24px;
+            line-height: 1.4;
+        }
+        h2 {
+            color: var(--cor-texto);
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--cor-card);
+            border-radius: 26px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ===== FORMULÁRIO ===== */
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--cor-texto-secundario);
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            color: var(--cor-texto);
+            font-size: 15px;
+            outline: none;
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--cor-azul);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        small {
+            color: var(--cor-texto-secundario);
+            font-size: 12px;
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* ===== BOTÕES ===== */
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            font-family: inherit;
+            width: 100%;
+        }
+        .btn-primary {
+            background: var(--cor-azul);
+            color: white;
+        }
+        .btn-primary:hover { background: #0066cc; transform: scale(0.98); }
+        .btn-primary:active { background: #0055aa; transform: scale(0.96); }
+
+        .btn-danger {
+            background: var(--cor-vermelho);
+            color: white;
+        }
+        .btn-danger:hover { background: #dc2b23; transform: scale(0.98); }
+
+        .btn-small {
+            padding: 10px 16px;
+            font-size: 13px;
+            width: auto;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--cor-texto);
+        }
+        .btn-outline:hover { background: rgba(255, 255, 255, 0.05); }
+
+        /* ===== TABELA ===== */
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        table th, table td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--cor-texto);
+            font-size: 14px;
+        }
+        table th {
+            background: transparent;
+            color: var(--cor-texto-secundario);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        table tr:last-child td { border-bottom: none; }
+        table tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+        /* ===== STATUS BADGES ===== */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 13px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .status-agendado { background: rgba(255, 149, 0, 0.15); color: var(--cor-laranja); border: 1px solid rgba(255, 149, 0, 0.3); }
+        .status-publicado { background: rgba(52, 199, 89, 0.15); color: var(--cor-verde); border: 1px solid rgba(52, 199, 89, 0.3); }
+        .status-erro { background: rgba(255, 59, 48, 0.15); color: var(--cor-vermelho); border: 1px solid rgba(255, 59, 48, 0.3); }
+        .status-cancelado { background: rgba(142, 142, 147, 0.15); color: var(--cor-cinza); border: 1px solid rgba(142, 142, 147, 0.3); }
+        .status-publicando {
+            background: rgba(0, 122, 255, 0.15);
+            color: var(--cor-azul);
+            border: 1px solid rgba(0, 122, 255, 0.3);
+            animation: pulso-ios 1.5s infinite;
+        }
+        @keyframes pulso-ios { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* ===== PAINEL ===== */
+        .resumo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .resumo-card {
+            padding: 18px;
+            text-align: center;
+            border-radius: 22px;
+            background: var(--cor-card-secundario);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.2s;
+        }
+        .resumo-card:hover { transform: translateY(-2px); border-color: rgba(0, 122, 255, 0.3); }
+        .resumo-card h3 { color: var(--cor-texto-secundario); font-size: 11px; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+        .resumo-card .numero { font-size: 26px; font-weight: 700; color: var(--cor-texto); display: block; margin-bottom: 2px; }
+        .resumo-card.publicado .numero { color: var(--cor-verde); }
+        .resumo-card.erro .numero { color: var(--cor-vermelho); }
+        .resumo-card.cancelado .numero { color: var(--cor-cinza); }
+        .resumo-card.agendado .numero { color: var(--cor-laranja); }
+        .resumo-card small { color: var(--cor-texto-secundario); font-size: 11px; }
+
+        /* ===== GRÁFICOS ===== */
+        .graficos-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
+        .grafico-card {
+            background: var(--cor-card-secundario);
+            border-radius: 22px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .grafico-card h3 {
+            color: var(--cor-texto-secundario);
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        /* ===== ÚLTIMO POST ===== */
+        .ultimo-post {
+            background: rgba(0, 122, 255, 0.08);
+            border-left: 3px solid var(--cor-azul);
+            padding: 16px;
+            border-radius: 0 16px 16px 0;
+        }
+
+        /* ===== BOTTOM NAVIGATION ===== */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 84px;
+            background: rgba(28, 28, 30, 0.8);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 200;
+            padding-top: 8px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--cor-cinza);
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 500;
+            padding: 8px;
+            border-radius: 14px;
+            transition: all 0.2s;
+            cursor: pointer;
+            white-space: nowrap;
+            min-width: 60px;
+        }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.05); color: var(--cor-azul); }
+        .nav-item.ativo { color: var(--cor-azul); background: rgba(0, 122, 255, 0.15); }
+        .nav-icone { font-size: 24px; margin-bottom: 1px; }
+        .nav-label { font-size: 10px; letter-spacing: 0.2px; }
+
+        /* ===== ESTADO VAZIO ===== */
+        .estado-vazio {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--cor-texto-secundario);
+        }
+        .estado-vazio span { font-size: 56px; margin-bottom: 16px; display: block; }
+
+        /* ===== RESULTADO TESTE ===== */
+        #resultado-teste { margin-top: 15px; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+
+        /* ===== SPINNER ===== */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 122, 255, 0.3);
+            border-top: 2px solid var(--cor-azul);
+            border-radius: 50%;
+            animation: girar 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        @keyframes girar { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 414px) {
+            body { padding: 20px 10px; }
+            .iphone-frame { height: auto; min-height: 667px; border-radius: 40px; border-width: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="iphone-frame">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="sinal">
+                <div class="sinal-barra ativo"></div>
+                <div class="sinal-barra ativo"></div>
+                <div class="sinal-barra ativo"></div>
+                <div class="sinal-barra"></div>
+            </div>
+            <div class="hora" id="hora">09:41</div>
+            <div class="bateria">
+                <div class="bateria-nivel"></div>
+            </div>
+        </div>
+
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+            <div class="island-conteudo">
+                <div class="island-dot"></div>
+                <span class="island-texto" id="msg-island">Sistema ativo</span>
+            </div>
+        </div>
+
+        <!-- Conteúdo -->
+        <div class="conteudo">
+            <div class="container">
+
+                <!-- PÁGINA 1: AGENDAR -->
+                <div id="pag-agendar" class="pagina ativa">
+                    <h1>⚡ Agendar Reel</h1>
+                    <p class="subtitulo">Programe a publicação do seu próximo Reel no Instagram.</p>
+
+                    <div class="card">
+                        <form id="form-demo">
+                            <div class="form-group">
+                                <label>Legenda do Reel</label>
+                                <textarea name="legenda" rows="3" placeholder="Escreva algo incrível..." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Link do vídeo (HTTPS público)</label>
+                                <input type="url" name="video" placeholder="https://seu-site.com/video.mp4" required>
+                                <small>O vídeo precisa estar hospedado na internet com link direto HTTPS.</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Data e hora para publicar</label>
+                                <input type="datetime-local" name="data" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">🚀 Agendar Publicação</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h2>🧪 Teste Rápido</h2>
+                        <p class="subtitulo">Publique um Reel agora mesmo.</p>
+                        <form id="form-teste">
+                            <div class="form-group">
+                                <label>Link do vídeo</label>
+                                <input type="url" id="video-teste" placeholder="https://..." required>
+                            </div>
+                            <div class="form-group">
+                                <label>Legenda</label>
+                                <input type="text" id="legenda-teste" placeholder="Legenda do teste">
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="testarPublicacao()">Publicar Agora</button>
+                        </form>
+                        <div id="resultado-teste"></div>
+                    </div>
+                </div>
+
+                <!-- PÁGINA 2: LISTA -->
+                <div id="pag-lista" class="pagina">
+                    <h1>📋 Seus Posts</h1>
+                    <p class="subtitulo">Acompanhe o status de todos os seus Reels agendados.</p>
+
+                    <div class="card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Legenda</th>
+                                    <th>Data/Hora</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="font-weight:500;">Meu primeiro Reel 🎬</td>
+                                    <td style="font-size:13px;color:var(--cor-texto-secundario);">27/11/2026 14:00</td>
+                                    <td><span class="status-badge status-publicado">Publicado</span></td>
+                                    <td><span style="font-size:11px;color:var(--cor-texto-secundario);">—</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight:500;">Reel de tarde ☕</td>
+                                    <td style="font-size:13px;color:var(--cor-texto-secundario);">27/11/2026 16:30</td>
+                                    <td><span class="status-badge status-agendado">Agendado</span></td>
+                                    <td>
+                                        <button class="btn btn-danger btn-small" style="margin-right:6px;">❌ Cancelar</button>
+                                        <button class="btn btn-outline btn-small">✏️ Editar</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight:500;">Vídeo teste</td>
+                                    <td style="font-size:13px;color:var(--cor-texto-secundario);">28/11/2026 10:00</td>
+                                    <td><span class="status-badge status-agendado">Agendado</span></td>
+                                    <td>
+                                        <button class="btn btn-danger btn-small" style="margin-right:6px;">❌ Cancelar</button>
+                                        <button class="btn btn-outline btn-small">✏️ Editar</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PÁGINA 3: PAINEL -->
+                <div id="pag-painel" class="pagina">
+                    <h1>📊 Painel</h1>
+                    <p class="subtitulo">Estatísticas e desempenho dos seus Reels.</p>
+
+                    <div class="resumo-grid">
+                        <div class="card resumo-card total">
+                            <h3>Total</h3><span class="numero">12</span><small>posts</small>
+                        </div>
+                        <div class="card resumo-card publicado">
+                            <h3>Publicados</h3><span class="numero">7</span><small>Reels</small>
+                        </div>
+                        <div class="card resumo-card agendado">
+                            <h3>Agendados</h3><span class="numero">3</span><small>pendentes</small>
+                        </div>
+                        <div class="card resumo-card erro">
+                            <h3>Erros</h3><span class="numero">2</span><small>falhas</small>
+                        </div>
+                    </div>
+
+                    <div class="graficos-grid">
+                        <div class="card grafico-card">
+                            <h3>🥧 Por Status</h3>
+                            <canvas id="graficoPizza"></canvas>
+                        </div>
+                        <div class="card grafico-card">
+                            <h3>📈 Por Mês</h3>
+                            <canvas id="graficoBarras"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card ultimo-post">
+                        <h2>🕒 Último Publicado</h2>
+                        <p style="margin-bottom:8px;"><strong>Meu primeiro Reel 🎬</strong></p>
+                        <p style="font-size:12px; color:var(--cor-texto-secundario);">Publicado em 27/11/2026 14:05</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a class="nav-item ativo" onclick="trocarPagina('agendar', this)">
+                <span class="nav-icone">⚡</span>
+                <span class="nav-label">Agendar</span>
+            </a>
+            <a class="nav-item" onclick="trocarPagina('lista', this)">
+                <span class="nav-icone">📋</span>
+                <span class="nav-label">Lista</span>
+            </a>
+            <a class="nav-item" onclick="trocarPagina('painel', this)">
+                <span class="nav-icone">📊</span>
+                <span class="nav-label">Painel</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        // Relógio
+        function atualizarHora() {
+            const agora = new Date();
+            document.getElementById('hora').textContent = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(atualizarHora, 1000);
+        atualizarHora();
+
+        // Dynamic Island
+        function notificar(texto, tipo = 'sucesso') {
+            const island = document.querySelector('.dynamic-island');
+            const msg = document.getElementById('msg-island');
+            const dot = document.querySelector('.island-dot');
+            island.classList.add('expandido');
+            msg.textContent = texto;
+            dot.style.background = tipo === 'sucesso' ? 'var(--cor-verde)' : 'var(--cor-vermelho)';
+            msg.style.color = dot.style.background;
+            setTimeout(() => {
+                island.classList.remove('expandido');
+                msg.textContent = 'Sistema ativo';
+                dot.style.background = 'var(--cor-verde)';
+                msg.style.color = 'var(--cor-texto)';
+            }, 4000);
+        }
+
+        // Trocar página
+        function trocarPagina(pagina, elemento) {
+            document.querySelectorAll('.pagina').forEach(p => p.classList.remove('ativa'));
+            document.getElementById('pag-' + pagina).classList.add('ativa');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('ativo'));
+            elemento.classList.add('ativo');
+            notificar('Página: ' + pagina.charAt(0).toUpperCase() + pagina.slice(1));
+        }
+
+        // Formulário demo
+        document.getElementById('form-demo').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button');
+            btn.innerHTML = '<span class="spinner"></span>Processando...';
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.innerHTML = '✅ Agendado!';
+                notificar('Reel agendado com sucesso!');
+                setTimeout(() => {
+                    btn.innerHTML = '🚀 Agendar Publicação';
+                    btn.disabled = false;
+                }, 2000);
+            }, 1500);
+        });
+
+        // Teste rápido
+        function testarPublicacao() {
+            const video = document.getElementById('video-teste').value;
+            const resultado = document.getElementById('resultado-teste');
+            if (!video) {
+                resultado.innerHTML = '<p style="color:#ff6b6b;">Cole um link do vídeo primeiro.</p>';
+                return;
+            }
+            resultado.innerHTML = '<p style="color:var(--cor-texto-secundario);">Publicando, aguarde...</p>';
+            setTimeout(() => {
+                resultado.innerHTML = '<p style="color:var(--cor-verde);">✅ Reel publicado com sucesso!</p>';
+                notificar('Reel publicado!');
+            }, 2000);
+        }
+
+        // Gráficos (exemplo com dados fixos)
+        const ctxPizza = document.getElementById('graficoPizza').getContext('2d');
+        new Chart(ctxPizza, {
+            type: 'doughnut',
+            data: {
+                labels: ['Publicados', 'Agendados', 'Erros', 'Cancelados'],
+                datasets: [{
+                    data: [7, 3, 2, 0],
+                    backgroundColor: ['var(--cor-verde)', 'var(--cor-laranja)', 'var(--cor-vermelho)', 'var(--cor-cinza)'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '75%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: 'var(--cor-texto)', font: { size: 11 } } }
+                }
+            }
+        });
+
+        const ctxBarras = document.getElementById('graficoBarras').getContext('2d');
+        new Chart(ctxBarras, {
+            type: 'bar',
+            data: {
+                labels: ['Out/26', 'Nov/26', 'Dez/26'],
+                datasets: [{
+                    label: 'Posts',
+                    data: [4, 5, 3],
+                    backgroundColor: 'var(--cor-azul)',
+                    borderRadius: 4,
+                    barThickness: 16
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: 'var(--cor-texto-secundario)', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    x: { ticks: { color: 'var(--cor-texto-secundario)', font: { size: 10 } }, grid: { display: false } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Criar conta — Agendador de Reels</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  :root {
+    --font-xs: 12px;
+    --font-sm: 14px;
+    --font-base: 16px;
+    --font-lg: 18px;
+    --font-xl: 20px;
+    --font-2xl: 24px;
+    --font-3xl: 28px;
+    --font-4xl: 32px;
+  }
+  .font-sans { font-family: "SF Pro Text", system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+  .font-medium { font-weight: 500; }
+  .font-bold { font-weight: bold; }
+  .h1 { font-size: var(--font-4xl); font-weight: 600; line-height: 1.15; letter-spacing: -0.3px; }
+  .h2 { font-size: var(--font-3xl); font-weight: 600; line-height: 1.2; letter-spacing: -0.25px; }
+  .h3 { font-size: var(--font-2xl); font-weight: 600; line-height: 1.25; }
+  .title { font-size: var(--font-xl); font-weight: 600; line-height: 1.3; }
+  .body { font-size: var(--font-base); line-height: 1.5; }
+  .body-sm { font-size: var(--font-sm); line-height: 1.45; }
+  .caption { font-size: var(--font-xs); line-height: 1.3; color: var(--cor-body-muted); }
+  .mt-1 { margin-top: 0.25rem; }
+  .mt-2 { margin-top: 0.5rem; }
+  .mt-3 { margin-top: 1rem; }
+  .mt-4 { margin-top: 1.5rem; }
+  .mb-1 { margin-bottom: 0.25rem; }
+  .mb-2 { margin-bottom: 0.5rem; }
+  .mb-3 { margin-bottom: 1rem; }
+  .mb-4 { margin-bottom: 1.5rem; }
+  .text-muted { color: var(--cor-body-muted); }
+  .text-ink { color: var(--cor-ink); }
+  .text-white { color: #ffffff; }
+  .rounded { border-radius: 0.25rem; }
+  .rounded-full { border-radius: 9999px; }
+  .focus-visible:focus-visible { outline: 2px solid var(--cor-primary); outline-offset: 2px; }
+  .spinner {
+    display: inline-block; width: 20px; height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 50%;
+    border-top-color: currentColor; animation: spin 0.8s linear infinite;
+    margin-right: 8px; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-msg {
+    background: var(--cor-error-bg); border: 1px solid var(--cor-error-border);
+    color: var(--cor-er); padding: 12px 16px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; margin-top: 12px; display: flex;
+    align-items: center; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+<header class="top">
+<div class="top-left">
+<b>Agendador de Vídeos</b>
+<span>Criar conta</span>
+</div>
+</header>
+<main id="conteudo-principal">
+<section class="on" aria-label="Formulário de cadastro">
+<div class="phone">
+<div class="th" id="pv" style="--h:12" data-d="0:21" aria-label="Pré-visualização"></div>
+</div>
+<div class="frm" style="max-width: 400px; margin: 0 auto;">
+<h2 class="h2 font-bold text-ink mb-4">Criar sua conta</h2>
+<p class="body-sm text-muted mb-4">Preencha os dados para começar a agendar seus Reels.</p>
+
+{% if erro %}
+<div class="error-msg">{{ erro }}</div>
+{% endif %}
+
+<form method="POST" action="/cadastro">
+<div style="margin-bottom: 24px;">
+<label for="email" class="form-label font-medium">E-mail</label>
+<input type="email" id="email" name="email" placeholder="seu@email.com" required class="form-input">
+</div>
+<div style="margin-bottom: 24px;">
+<label for="senha" class="form-label font-medium">Senha</label>
+<input type="password" id="senha" name="senha" placeholder="••••••••" required class="form-input">
+</div>
+<div style="margin-bottom: 24px;">
+<label for="confirmar_senha" class="form-label font-medium">Confirmar senha</label>
+<input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="••••••••" required class="form-input">
+</div>
+<button type="submit" class="btn btn-primary font-medium px-4 py-3 rounded-full w-full" id="go">Criar conta</button>
+</form>
+<p class="body-sm text-muted mt-3 text-center">Já tem uma conta? <a href="/login" class="text-ink font-medium">Entrar</a></p>
+</div>
+</section>
+</main>
+</div>
+<nav aria-label="Navegação principal">
+<button data-k="home" onclick="location.href='/'"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span class="nav-label">Início</span></button>
+</nav>
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const currentTheme = html.getAttribute('data-theme');
+  if (currentTheme === 'dark') {
+    html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light');
+  } else {
+    html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark');
+  }
+}
+</script>
+</body>
+</html>

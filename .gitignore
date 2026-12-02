@@ -1,0 +1,16 @@
+# Arquivos e pastas que o Git deve IGNORAR
+# Não envie senhas, tokens ou banco de dados para o GitHub.
+
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.vscode/
+.idea/
+*.log
+db.sqlite
+videos/
+*.db
+.env.local
+*.env
